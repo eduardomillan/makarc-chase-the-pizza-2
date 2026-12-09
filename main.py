@@ -25,9 +25,22 @@ def on_on_overlap(sprite, otherSprite):
     otherSprite.destroy(effects.star_field, 300)
 sprites.on_overlap(SpriteKind.player, SpriteKind.Bonus, on_on_overlap)
 
+def on_on_overlap2(sprite3, otherSprite3):
+    global invulnerable_until
+    # Solo cuenta un golpe si ha pasado el periodo de invulnerabilidad
+    if game.runtime() >= invulnerable_until:
+        invulnerable_until = game.runtime() + INVULNERABLE_MS
+        info.change_life_by(-1)
+        music.play(music.melody_playable(music.small_crash),
+            music.PlaybackMode.UNTIL_DONE)
+        scene.camera_shake(4, 300)
+        place_enemy_far_from_monkey()
+        monkey.start_effect(effects.disintegrate, INVULNERABLE_MS)
+sprites.on_overlap(SpriteKind.player, SpriteKind.enemy, on_on_overlap2)
+
 # ---------- Eventos ----------
 
-def on_on_overlap2(sprite2, otherSprite2):
+def on_on_overlap3(sprite2, otherSprite2):
     global pizzas_eaten, level
     info.change_score_by(1)
     pizzas_eaten += 1
@@ -47,46 +60,38 @@ def on_on_overlap2(sprite2, otherSprite2):
             music.PlaybackMode.UNTIL_DONE)
         monkey.say_text("Nivel " + ("" + str(level)), 1000, False)
         # Aparece la pizza dorada
-        golden = sprites.create(img("""
-                . . . . . . 5 5 5 5 . . . . . .
-                . . . . . . 5 f f f 5 . . . . .
-                . . . . . . 5 5 f f f 5 . . . .
-                . . . . . 5 f 5 5 5 f f 5 . . .
-                . . . . 5 5 4 4 4 f 5 f f 5 . .
-                . . . . 5 4 2 4 4 4 f 5 f f 5 .
-                . . . 5 5 2 2 2 4 5 4 f 5 f f 5
-                . . . 5 4 4 2 4 4 4 4 4 5 5 5 5
-                . . 5 5 5 4 4 4 4 2 4 4 4 5 5 5
-                . . 5 4 4 4 4 4 2 2 2 4 4 5 5 5
-                . 5 4 2 4 4 5 4 4 2 4 4 5 5 5 f
-                . 5 2 2 2 4 4 4 4 4 4 5 5 5 f .
-                5 5 4 2 5 4 4 4 5 5 5 f f . . .
-                5 4 4 4 4 5 5 f f f f . . . . .
-                f 5 5 5 f f f . . . . . . . . .
-                f f f f . . . . . . . . . . . .
-                """),
-            SpriteKind.Bonus)
-        golden.set_position(randint(8, scene.screen_width() - 8),
-            randint(8, scene.screen_height() - 8))
-        golden.lifespan = BONUS_SECONDS * 1000
-        golden.start_effect(effects.halo, BONUS_SECONDS * 1000)
-sprites.on_overlap(SpriteKind.player, SpriteKind.food, on_on_overlap2)
+        spawn_bonus()
+sprites.on_overlap(SpriteKind.player, SpriteKind.food, on_on_overlap3)
 
-def on_on_overlap3(sprite3, otherSprite3):
-    global invulnerable_until
-    # Solo cuenta un golpe si ha pasado el periodo de invulnerabilidad
-    if game.runtime() >= invulnerable_until:
-        invulnerable_until = game.runtime() + INVULNERABLE_MS
-        info.change_life_by(-1)
-        music.play(music.melody_playable(music.small_crash),
-            music.PlaybackMode.UNTIL_DONE)
-        scene.camera_shake(4, 300)
-        place_enemy_far_from_monkey()
-        monkey.start_effect(effects.disintegrate, INVULNERABLE_MS)
-sprites.on_overlap(SpriteKind.player, SpriteKind.enemy, on_on_overlap3)
-
-invulnerable_until = 0
+# Pizza dorada: bonus temporal
+def spawn_bonus():
+    global golden
+    golden = sprites.create(img("""
+            . . . . . . 5 5 5 5 . . . . . .
+            . . . . . . 5 f f f 5 . . . . .
+            . . . . . . 5 5 f f f 5 . . . .
+            . . . . . 5 f 5 5 5 f f 5 . . .
+            . . . . 5 5 4 4 4 f 5 f f 5 . .
+            . . . . 5 4 2 4 4 4 f 5 f f 5 .
+            . . . 5 5 2 2 2 4 5 4 f 5 f f 5
+            . . . 5 4 4 2 4 4 4 4 4 5 5 5 5
+            . . 5 5 5 4 4 4 4 2 4 4 4 5 5 5
+            . . 5 4 4 4 4 4 2 2 2 4 4 5 5 5
+            . 5 4 2 4 4 5 4 4 2 4 4 5 5 5 f
+            . 5 2 2 2 4 4 4 4 4 4 5 5 5 f .
+            5 5 4 2 5 4 4 4 5 5 5 f f . . .
+            5 4 4 4 4 5 5 f f f f . . . . .
+            f 5 5 5 f f f . . . . . . . . .
+            f f f f . . . . . . . . . . . .
+            """),
+        SpriteKind.Bonus)
+    golden.set_position(randint(8, scene.screen_width() - 8),
+        randint(8, scene.screen_height() - 8))
+    golden.lifespan = BONUS_SECONDS * 1000
+    golden.start_effect(effects.halo, BONUS_SECONDS * 1000)
+golden: Sprite = None
 pizzas_eaten = 0
+invulnerable_until = 0
 enemy: Sprite = None
 monkey: Sprite = None
 level = 0

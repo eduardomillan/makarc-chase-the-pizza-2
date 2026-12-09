@@ -23,48 +23,7 @@ sprites.onOverlap(SpriteKind.Player, SpriteKind.Bonus, function (sprite, otherSp
     music.play(music.melodyPlayable(music.magicWand), music.PlaybackMode.UntilDone)
     otherSprite.destroy(effects.starField, 300)
 })
-// ---------- Eventos ----------
-sprites.onOverlap(SpriteKind.Player, SpriteKind.Food, function (sprite, otherSprite) {
-    let golden: Sprite;
-info.changeScoreBy(1)
-    pizzas_eaten += 1
-    // Regla original: +3 s sobre el tiempo restante
-    info.startCountdown(info.countdown() + TIME_PER_PIZZA)
-    // La pizza reaparece sin quedar cortada por el borde
-    otherSprite.setPosition(randint(8, scene.screenWidth() - 8), randint(8, scene.screenHeight() - 8))
-    music.play(music.melodyPlayable(music.baDing), music.PlaybackMode.UntilDone)
-    otherSprite.startEffect(effects.confetti, 200)
-    if (pizzas_eaten % PIZZAS_PER_LEVEL == 0) {
-        // Sube el nivel: el fantasma corre mas
-        level += 1
-        enemy.follow(monkey, ENEMY_START_SPEED + (level - 1) * ENEMY_SPEED_STEP)
-        music.play(music.melodyPlayable(music.powerUp), music.PlaybackMode.UntilDone)
-        monkey.sayText("Nivel " + ("" + level), 1000, false)
-        // Aparece la pizza dorada
-        golden = sprites.create(img`
-            . . . . . . 5 5 5 5 . . . . . . 
-            . . . . . . 5 f f f 5 . . . . . 
-            . . . . . . 5 5 f f f 5 . . . . 
-            . . . . . 5 f 5 5 5 f f 5 . . . 
-            . . . . 5 5 4 4 4 f 5 f f 5 . . 
-            . . . . 5 4 2 4 4 4 f 5 f f 5 . 
-            . . . 5 5 2 2 2 4 5 4 f 5 f f 5 
-            . . . 5 4 4 2 4 4 4 4 4 5 5 5 5 
-            . . 5 5 5 4 4 4 4 2 4 4 4 5 5 5 
-            . . 5 4 4 4 4 4 2 2 2 4 4 5 5 5 
-            . 5 4 2 4 4 5 4 4 2 4 4 5 5 5 f 
-            . 5 2 2 2 4 4 4 4 4 4 5 5 5 f . 
-            5 5 4 2 5 4 4 4 5 5 5 f f . . . 
-            5 4 4 4 4 5 5 f f f f . . . . . 
-            f 5 5 5 f f f . . . . . . . . . 
-            f f f f . . . . . . . . . . . . 
-            `, SpriteKind.Bonus)
-        golden.setPosition(randint(8, scene.screenWidth() - 8), randint(8, scene.screenHeight() - 8))
-        golden.lifespan = BONUS_SECONDS * 1000
-        golden.startEffect(effects.halo, BONUS_SECONDS * 1000)
-    }
-})
-sprites.onOverlap(SpriteKind.Player, SpriteKind.Enemy, function (sprite, otherSprite) {
+sprites.onOverlap(SpriteKind.Player, SpriteKind.Enemy, function (sprite3, otherSprite3) {
     // Solo cuenta un golpe si ha pasado el periodo de invulnerabilidad
     if (game.runtime() >= invulnerable_until) {
         invulnerable_until = game.runtime() + INVULNERABLE_MS
@@ -75,8 +34,53 @@ sprites.onOverlap(SpriteKind.Player, SpriteKind.Enemy, function (sprite, otherSp
         monkey.startEffect(effects.disintegrate, INVULNERABLE_MS)
     }
 })
-let invulnerable_until = 0
+// ---------- Eventos ----------
+sprites.onOverlap(SpriteKind.Player, SpriteKind.Food, function (sprite2, otherSprite2) {
+    info.changeScoreBy(1)
+    pizzas_eaten += 1
+    // Regla original: +3 s sobre el tiempo restante
+    info.startCountdown(info.countdown() + TIME_PER_PIZZA)
+    // La pizza reaparece sin quedar cortada por el borde
+    otherSprite2.setPosition(randint(8, scene.screenWidth() - 8), randint(8, scene.screenHeight() - 8))
+    music.play(music.melodyPlayable(music.baDing), music.PlaybackMode.UntilDone)
+    otherSprite2.startEffect(effects.confetti, 200)
+    if (pizzas_eaten % PIZZAS_PER_LEVEL == 0) {
+        // Sube el nivel: el fantasma corre mas
+        level += 1
+        enemy.follow(monkey, ENEMY_START_SPEED + (level - 1) * ENEMY_SPEED_STEP)
+        music.play(music.melodyPlayable(music.powerUp), music.PlaybackMode.UntilDone)
+        monkey.sayText("Nivel " + ("" + level), 1000, false)
+        // Aparece la pizza dorada
+        spawn_bonus()
+    }
+})
+// Pizza dorada: bonus temporal
+function spawn_bonus () {
+    golden = sprites.create(img`
+        . . . . . . 5 5 5 5 . . . . . . 
+        . . . . . . 5 f f f 5 . . . . . 
+        . . . . . . 5 5 f f f 5 . . . . 
+        . . . . . 5 f 5 5 5 f f 5 . . . 
+        . . . . 5 5 4 4 4 f 5 f f 5 . . 
+        . . . . 5 4 2 4 4 4 f 5 f f 5 . 
+        . . . 5 5 2 2 2 4 5 4 f 5 f f 5 
+        . . . 5 4 4 2 4 4 4 4 4 5 5 5 5 
+        . . 5 5 5 4 4 4 4 2 4 4 4 5 5 5 
+        . . 5 4 4 4 4 4 2 2 2 4 4 5 5 5 
+        . 5 4 2 4 4 5 4 4 2 4 4 5 5 5 f 
+        . 5 2 2 2 4 4 4 4 4 4 5 5 5 f . 
+        5 5 4 2 5 4 4 4 5 5 5 f f . . . 
+        5 4 4 4 4 5 5 f f f f . . . . . 
+        f 5 5 5 f f f . . . . . . . . . 
+        f f f f . . . . . . . . . . . . 
+        `, SpriteKind.Bonus)
+    golden.setPosition(randint(8, scene.screenWidth() - 8), randint(8, scene.screenHeight() - 8))
+    golden.lifespan = BONUS_SECONDS * 1000
+    golden.startEffect(effects.halo, BONUS_SECONDS * 1000)
+}
+let golden: Sprite = null
 let pizzas_eaten = 0
+let invulnerable_until = 0
 let enemy: Sprite = null
 let monkey: Sprite = null
 let level = 0
